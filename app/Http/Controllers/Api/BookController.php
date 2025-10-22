@@ -36,21 +36,21 @@ class BookController extends Controller
             'price' => 'required|numeric|min:0',
             'stock' => 'required|integer|min:0',
             'description' => 'nullable|string',
-            'cover_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120', // Max 5MB
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120', // Max 5MB
         ]);
 
         // Handle image upload
-        if ($request->hasFile('cover_photo')) {
-            $image = $request->file('cover_photo');
+        if ($request->hasFile('cover_image')) {
+            $image = $request->file('cover_image');
 
             // Generate unique filename
             $filename = time() . '_' . Str::slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $image->getClientOriginalExtension();
 
             // Store dengan nama spesifik
-            $path = $image->storeAs('covers', $filename, 'public');
+            $path = $image->storeAs('covers_books', $filename, 'public');
 
             // Simpan path ke array validated
-            $validated['cover_photo'] = $path;
+            $validated['cover_image'] = $path;
         }
 
         // Create book
@@ -95,22 +95,23 @@ class BookController extends Controller
             'title' => 'sometimes|required|string|max:255',
             'author_id' => 'sometimes|required|exists:authors,id',
             'genre_id' => 'sometimes|required|exists:genres,id',
+            'year_published' => 'required|integer',
             'price' => 'sometimes|required|numeric|min:0',
             'stock' => 'sometimes|required|integer|min:0',
             'description' => 'nullable|string',
-            'cover_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ]);
 
         $book = Book::find($id);
 
         // Handle image upload
-        if ($request->hasFile('cover_photo')) {
+        if ($request->hasFile('cover_image')) {
             // Delete old image if exists
-            if ($book->cover_photo && Storage::disk('public')->exists($book->cover_photo)) {
-                Storage::disk('public')->delete($book->cover_photo);
+            if ($book->cover_image && Storage::disk('public')->exists($book->cover_image)) {
+                Storage::disk('public')->delete($book->cover_image);
             }
 
-            $image = $request->file('cover_photo');
+            $image = $request->file('cover_image');
 
             // Generate unique filename
             $filename = time() . '_' . Str::slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $image->getClientOriginalExtension();
@@ -118,7 +119,7 @@ class BookController extends Controller
             // Store new image
             $path = $image->storeAs('covers', $filename, 'public');
 
-            $validated['cover_photo'] = $path;
+            $validated['cover_image'] = $path;
         }
 
         // Update book
@@ -149,8 +150,8 @@ class BookController extends Controller
         }
 
         // Delete image if exists
-        if ($book->cover_photo && Storage::disk('public')->exists($book->cover_photo)) {
-            Storage::disk('public')->delete($book->cover_photo);
+        if ($book->cover_image && Storage::disk('public')->exists($book->cover_image)) {
+            Storage::disk('public')->delete($book->cover_image);
         }
 
         $book->delete();
