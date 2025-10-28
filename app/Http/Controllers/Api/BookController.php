@@ -95,7 +95,7 @@ class BookController extends Controller
             'title' => 'sometimes|required|string|max:255',
             'author_id' => 'sometimes|required|exists:authors,id',
             'genre_id' => 'sometimes|required|exists:genres,id',
-            'year_published' => 'required|integer',
+            'year_published' => 'sometimes|required|integer',
             'price' => 'sometimes|required|numeric|min:0',
             'stock' => 'sometimes|required|integer|min:0',
             'description' => 'nullable|string',
@@ -117,7 +117,7 @@ class BookController extends Controller
             $filename = time() . '_' . Str::slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $image->getClientOriginalExtension();
 
             // Store new image
-            $path = $image->storeAs('covers', $filename, 'public');
+            $path = $image->storeAs('covers_books', $filename, 'public');
 
             $validated['cover_image'] = $path;
         }

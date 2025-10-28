@@ -16,7 +16,10 @@ class AuthorController extends Controller
     {
         $authors = Author::orderBy('id', 'asc')->get();
 
-        return response()->json($authors, 200);
+        return response()->json([
+            'success' => true,
+            'data' => $authors
+        ], 200);
     }
 
     /**
